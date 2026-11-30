@@ -36,6 +36,7 @@
         .page { width: min(1120px, calc(100% - 48px)); margin-inline: auto; padding: 24px 0 34px; }
         .top {
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
             justify-content: space-between;
             gap: 12px;
@@ -53,6 +54,26 @@
             color: #233b43;
             font-size: 19px;
         }
+        .top-actions { display: flex; align-items: center; gap: 8px; }
+        .music-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            min-height: 44px;
+            padding: 5px 9px;
+            border: 1px solid #5f7279;
+            border-radius: 12px;
+            background: #223e4b;
+            color: #fcf4df;
+            white-space: nowrap;
+            font-size: .85rem;
+        }
+        .music-toggle[aria-pressed="true"] {
+            background: #f9d984;
+            border-color: #f9d984;
+            color: #233b43;
+        }
+        .music-status { margin: -5px 0 12px; color: #fcf4df; font-size: .88rem; }
         .wallet {
             display: flex;
             gap: 6px;
@@ -185,11 +206,11 @@
             display: flex;
             justify-content: space-between;
             align-items: end;
-            gap: 6px;
+            gap: 5px;
         }
         .lantern {
             position: relative;
-            width: clamp(21px, 8.5%, 36px);
+            width: clamp(14px, 8%, 34px);
             height: clamp(27px, 5.8vw, 41px);
             border: 3px solid #19363a;
             border-radius: 45% 45% 35% 35%;
@@ -246,6 +267,25 @@
         .action.primary:active { transform: translateY(2px); box-shadow: 0 1px 0 #214939; }
         .action:disabled { opacity: .7; }
         .actions { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
+        .stage-heading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; margin: 20px 0 8px; font-size: .94rem; }
+        .stage-summary { color: var(--muted); font-size: .88rem; }
+        .stages { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+        .stage-button {
+            position: relative;
+            min-width: 0;
+            min-height: 46px;
+            padding: 4px;
+            border: 1px solid #b0bfae;
+            border-radius: 10px;
+            background: #fffdf5;
+            color: var(--ink);
+            font-size: 1.04rem;
+            font-weight: 800;
+        }
+        .stage-button.completed { background: #e9f2e5; }
+        .stage-button.current { background: var(--green); border-color: var(--green); color: white; }
+        .stage-button:disabled { border-color: #e6deca; background: #f3eee1; color: #76756e; }
+        .stage-check { position: absolute; bottom: 2px; right: 4px; color: var(--green); font-size: .62rem; }
         .text-button {
             min-height: 44px;
             padding: 0 3px;
@@ -259,11 +299,12 @@
         }
         .question-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 10px; }
         .question-top p { margin: 0; color: var(--green); font-weight: 800; }
-        .progress { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 0 0 18px; }
+        .progress { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; margin: 0 0 18px; }
         .progress span { height: 7px; border-radius: 9px; background: #dedccc; }
         .progress span.done { background: #43836a; }
         .question-label { margin-bottom: 5px; color: var(--muted); font-size: .9rem; }
         .question { margin: 0 0 17px; font-size: clamp(2.25rem, 8vw, 4.4rem); line-height: 1.15; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
+        .question.two-steps { font-size: clamp(1.48rem, 4.4vw, 2.85rem); }
         .options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
         .option {
             min-height: 58px;
@@ -290,12 +331,7 @@
             background: #fff2c8;
         }
         .hint p { margin: 7px 0 0; font-size: .9rem; line-height: 1.5; }
-        .counters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 28px; }
-        .counter { position: relative; width: 23px; height: 23px; border-radius: 50%; background: #e6aa35; border: 2px solid #9a6123; }
-        .counter.second { background: #7ebccf; border-color: #467e94; }
-        .counter.removed { background: #f9e8b2; border-style: dashed; }
-        .counter.removed::after { content: ""; position: absolute; top: 8px; left: -3px; width: 24px; height: 2px; background: #a64732; transform: rotate(-44deg); }
-        .counter-group { display: flex; gap: 4px; align-items: center; font-weight: 700; }
+        .hint-math { margin: 0; color: #633e19; font: 750 1.08rem/1.3 ui-monospace, monospace; white-space: pre-wrap; }
         .question-actions { display: flex; gap: 10px; align-items: center; }
         .question-actions .primary { margin-top: 6px; }
         .earned { margin: 0 0 10px; color: #73501a; font-weight: 800; font-size: 1.28rem; }
@@ -329,7 +365,10 @@
             .owl-perch { width: clamp(113px, 27%, 140px); bottom: 25%; }
         }
         @media (max-width: 360px) {
+            .top { gap: 7px; }
             .brand { font-size: .84rem; gap: 6px; }
+            .top-actions { gap: 5px; }
+            .music-toggle { padding-inline: 6px; }
             .wallet { padding-inline: 8px; }
             .panel { padding: 18px; }
         }
@@ -343,8 +382,15 @@
     <main class="page">
         <header class="top">
             <div class="brand"><span class="brand-icon" aria-hidden="true">✦</span> 胤彥的魔法算術</div>
-            <div class="wallet"><span class="wallet-star" aria-hidden="true">★</span><span class="wallet-label">星星</span><strong id="wallet">0</strong></div>
+            <div class="top-actions">
+                <button class="music-toggle" type="button" id="music-toggle" aria-label="背景音樂" aria-pressed="false">
+                    <span aria-hidden="true">♫</span> 音樂 <strong id="music-state">關</strong>
+                </button>
+                <div class="wallet"><span class="wallet-star" aria-hidden="true">★</span><span class="wallet-label">星星</span><strong id="wallet">0</strong></div>
+            </div>
         </header>
+        <p class="music-status" id="music-status" role="status" hidden></p>
+        <audio id="background-music" src="./happy-kids-333364.mp3" preload="none" loop></audio>
 
         <div class="layout">
             <div class="forest" aria-hidden="true">
@@ -358,35 +404,34 @@
                 <span class="tree" style="--base:19%;--left:77%;--width:30%;--height:58%;--tree:#204747"></span>
                 <div class="trail"></div>
                 <div class="owl-perch"><div class="owl" id="owl"></div></div>
-                <div class="lanterns" id="lanterns">
-                    <span class="lantern"></span><span class="lantern"></span><span class="lantern"></span>
-                    <span class="lantern"></span><span class="lantern"></span>
-                </div>
+                <div class="lanterns" id="lanterns"></div>
             </div>
 
             <div class="panel">
                 <section class="view" id="home" aria-labelledby="home-title">
-                    <p class="eyebrow">5 以內加減</p>
+                    <p class="eyebrow">小二加減 · 10 關 100 題</p>
                     <h1 id="home-title" tabindex="-1">森林點燈</h1>
-                    <p class="intro">同貓頭鷹豆豆去探險！<br>答啱一題，就點亮一盞森林燈。</p>
+                    <p class="intro">同貓頭鷹豆豆去探險。每關點亮十盞燈，就可以行到下一關。</p>
                     <div class="actions">
-                        <button class="action primary" id="start">去森林點燈 <span aria-hidden="true">→</span></button>
+                        <button class="action primary" id="start">開始第 1 關 →</button>
                         <button class="action" type="button" data-shop>換裝</button>
                     </div>
+                    <p class="stage-heading"><strong id="stage-list-label">揀關卡</strong><span class="stage-summary" id="stage-summary"></span></p>
+                    <div class="stages" id="stages" role="group" aria-labelledby="stage-list-label"></div>
                 </section>
 
                 <section class="view" id="play" aria-label="森林算術任務" hidden>
                     <div class="question-top">
-                        <p id="lights">已點亮 0／5 盞</p>
-                        <button class="text-button" id="leave">回首頁</button>
+                        <p id="lights">已點亮 0／10 盞</p>
+                        <button class="text-button" id="leave">回關卡</button>
                     </div>
-                    <div class="progress" id="progress" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+                    <div class="progress" id="progress" aria-hidden="true"></div>
                     <p class="question-label" id="question-label"></p>
                     <h2 class="question" id="question" tabindex="-1" aria-describedby="question-label"></h2>
                     <div class="options" id="options" aria-label="答案選項"></div>
                     <p class="feedback" id="feedback" role="status" aria-atomic="true"></p>
                     <div class="hint" id="hint" hidden>
-                        <div class="counters" id="counters" aria-hidden="true"></div>
+                        <pre class="hint-math" id="hint-math" aria-hidden="true"></pre>
                         <p id="hint-text" aria-live="polite"></p>
                     </div>
                     <div class="question-actions">
@@ -397,12 +442,13 @@
 
                 <section class="view" id="result" aria-labelledby="result-title" hidden>
                     <h2 class="result-title" id="result-title" tabindex="-1">森林亮晒！</h2>
-                    <p class="earned"><span aria-hidden="true">★</span> 今關獲得 <span id="earned">5</span> 顆星星</p>
+                    <p class="earned"><span aria-hidden="true">★</span> 今關獲得 <span id="earned">10</span> 顆星星</p>
                     <p class="intro" id="result-text"></p>
                     <div class="actions">
-                        <button class="action primary" id="replay">再玩一關 <span aria-hidden="true">→</span></button>
+                        <button class="action primary" id="next-stage">下一關 →</button>
+                        <button class="action" id="replay">重玩今關</button>
                         <button class="action" type="button" data-shop>換裝</button>
-                        <button class="text-button" id="home-link">回首頁</button>
+                        <button class="text-button" id="home-link">回關卡</button>
                     </div>
                 </section>
             </div>
@@ -430,21 +476,51 @@
         "use strict";
 
         const get = id => document.getElementById(id);
-        const ROUND_SIZE = 5;
+        const ROUND_SIZE = 10;
         const SAVE_KEY = "forest_math_v1";
+        const MUSIC_KEY = "forest_math_music";
+        const TWO_DIGITS = [10, 99];
+        const THREE_DIGITS = [100, 999];
+        const UNDER_100 = [1, 99];
+        const STAGES = [
+            { name: "林口小徑", topic: "兩位數加減 · 不進位、不退位", ranges: [TWO_DIGITS, TWO_DIGITS], limit: 99, patterns: ["+", "−"], regroup: [0, 0] },
+            { name: "螢火溪", topic: "兩位數加減 · 進位、退位", ranges: [TWO_DIGITS, TWO_DIGITS], limit: 99, patterns: ["+", "−"], regroup: [1, 1] },
+            { name: "月影石橋", topic: "三位數加減一至兩位數", ranges: [THREE_DIGITS, UNDER_100], limit: 999, patterns: ["+", "−"], regroup: [0, 1] },
+            { name: "松果山丘", topic: "三位數加減 · 進位、退位", ranges: [THREE_DIGITS, THREE_DIGITS], limit: 999, patterns: ["+", "−"], regroup: [1, 1] },
+            { name: "雙燈小路", topic: "兩位數連加、連減", ranges: [TWO_DIGITS, TWO_DIGITS, TWO_DIGITS], limit: 99, patterns: ["++", "−−"], regroup: [0, 2] },
+            { name: "交錯樹屋", topic: "兩位數混合加減", ranges: [TWO_DIGITS, TWO_DIGITS, TWO_DIGITS], limit: 99, patterns: ["+−", "−+"], regroup: [0, 2] },
+            { name: "風鈴山谷", topic: "三位數起步 · 兩步加減", ranges: [THREE_DIGITS, TWO_DIGITS, TWO_DIGITS], limit: 999, patterns: ["++", "−−", "+−", "−+"], regroup: [0, 2] },
+            { name: "高樹迴廊", topic: "三位數連加、連減", ranges: [THREE_DIGITS, THREE_DIGITS, THREE_DIGITS], limit: 999, patterns: ["++", "−−"], regroup: [0, 1] },
+            { name: "月光深林", topic: "三位數混合加減", ranges: [THREE_DIGITS, THREE_DIGITS, THREE_DIGITS], limit: 999, patterns: ["+−", "−+"], regroup: [1, 1] },
+            { name: "星光塔", topic: "三位數兩步加減 · 每步有進位或退位", ranges: [THREE_DIGITS, THREE_DIGITS, THREE_DIGITS], limit: 999, patterns: ["+−", "−+", "++", "−−"], regroup: [2, 2] }
+        ];
         const OUTFITS = [
             { id: "default", name: "森林探險裝", price: 0, hat: "#365d51", band: "#8dc39e", scarf: "#c66a4a" },
             { id: "gold", name: "星星帽", price: 0, hat: "#b77a25", band: "#ffe08d", scarf: "#e4a64b" },
             { id: "pink", name: "莓果圍巾", price: 8, hat: "#803f5c", band: "#ffbdce", scarf: "#dd6485" },
             { id: "blue", name: "月光探險裝", price: 12, hat: "#425c93", band: "#aedbfb", scarf: "#69a6cf" }
         ];
-        const lanterns = [...get("lanterns").children];
-        const progressBars = [...get("progress").children];
+        const lanterns = buildIndicators("lanterns", "lantern");
+        const progressBars = buildIndicators("progress");
         const views = ["home", "play", "result"];
         const owl = get("owl");
         const closet = get("closet");
+        const music = get("background-music");
+        const musicToggle = get("music-toggle");
         const save = loadProgress();
+        let musicMuted = readValue(MUSIC_KEY) === "off";
         let round = null;
+        let lastStage = 0;
+
+        function buildIndicators(containerId, className = "") {
+            const indicators = Array.from({ length: ROUND_SIZE }, () => {
+                const span = document.createElement("span");
+                span.className = className;
+                return span;
+            });
+            get(containerId).replaceChildren(...indicators);
+            return indicators;
+        }
 
         function readValue(key) {
             try { return localStorage.getItem(key); }
@@ -464,10 +540,12 @@
             const equipped = current?.equipped ?? readValue("math_equipped");
             const owned = OUTFITS.filter(outfit => outfit.id === "default" ||
                 (Array.isArray(unlocked) && unlocked.includes(outfit.id))).map(outfit => outfit.id);
+            const completed = current?.completed;
             return {
                 stars: Number.isSafeInteger(stars) && stars >= 0 ? stars : 0,
                 unlocked: owned,
-                equipped: owned.includes(equipped) ? equipped : "default"
+                equipped: owned.includes(equipped) ? equipped : "default",
+                completed: Number.isInteger(completed) ? Math.max(0, Math.min(STAGES.length, completed)) : 0
             };
         }
 
@@ -476,6 +554,36 @@
             catch { /* Progress remains available for the open tab. */ }
             get("wallet").textContent = save.stars;
             get("shop-stars").textContent = save.stars;
+        }
+
+        function updateMusicControl() {
+            const playing = !music.paused && !music.error;
+            musicToggle.setAttribute("aria-pressed", String(playing));
+            get("music-state").textContent = playing ? "開" : "關";
+        }
+
+        function playBackgroundMusic(showError = false) {
+            const status = get("music-status");
+            status.hidden = true;
+            music.play().catch(error => {
+                updateMusicControl();
+                if (showError && error.name !== "AbortError") {
+                    status.textContent = "背景音樂暫時播唔到。請確認 MP3 同遊戲檔放喺同一個資料夾。";
+                    status.hidden = false;
+                }
+            });
+        }
+
+        function toggleBackgroundMusic() {
+            musicMuted = !music.paused;
+            try { localStorage.setItem(MUSIC_KEY, musicMuted ? "off" : "on"); }
+            catch { /* Keep the preference for this tab. */ }
+            if (musicMuted) {
+                music.pause();
+                return;
+            }
+            if (music.error) music.load();
+            playBackgroundMusic(true);
         }
 
         function colourOwl(element, outfit) {
@@ -502,29 +610,105 @@
             return mixed;
         }
 
-        function makeRound() {
-            const sums = [];
-            const differences = [];
-            for (let left = 0; left <= 5; left++) {
-                for (let right = 0; right <= 5 - left; right++) {
-                    sums.push({ left, right, sign: "+", answer: left + right });
-                }
-                for (let right = 0; right <= left; right++) {
-                    differences.push({ left, right, sign: "−", answer: left - right });
-                }
-            }
-            const [first, last] = shuffle(sums.filter(q => q.left > 0 && q.right > 0 && q.left >= q.right));
-            const [subtraction] = shuffle(differences.filter(q => q.right > 0 && q.answer > 0));
-            const [addZero] = shuffle(sums.filter(q => q.left > 0 && q.right === 0));
-            const [subtractToZero] = shuffle(differences.filter(q => q.left > 0 && q.answer === 0));
-            return [first, subtraction, addZero, subtractToZero, last];
+        function operate(left, sign, right) {
+            return sign === "+" ? left + right : left - right;
         }
 
-        function choicesFor(answer) {
-            const wrong = shuffle([0, 1, 2, 3, 4, 5].filter(value => value !== answer))
-                .sort((a, b) => Math.abs(a - answer) - Math.abs(b - answer))
-                .slice(0, 3);
+        function usesRegrouping(left, sign, right) {
+            return [1, 10, 100].some(place => {
+                const leftDigit = Math.floor(left / place) % 10;
+                const rightDigit = Math.floor(right / place) % 10;
+                return sign === "+" ? leftDigit + rightDigit >= 10 : leftDigit < rightDigit;
+            });
+        }
+
+        function makeQuestion(stage, pattern, used) {
+            const signs = Array.from(pattern);
+            const [minimumRegroups, maximumRegroups] = stage.regroup;
+            const pools = stage.ranges.map(([min, max]) =>
+                shuffle(Array.from({ length: max - min + 1 }, (_, index) => min + index)));
+
+            function choose(numbers, total, regroupCount) {
+                const position = numbers.length;
+                if (position === pools.length) {
+                    const uniqueNumbers = signs.every(sign => sign === "+")
+                        ? [...numbers].sort((a, b) => a - b)
+                        : numbers;
+                    const key = pattern + "|" + uniqueNumbers.join(",");
+                    if (used.has(key)) return null;
+                    used.add(key);
+                    return { numbers, signs, answer: total };
+                }
+                const sign = signs[position - 1];
+                const remaining = pools.length - position - 1;
+                for (const value of pools[position]) {
+                    const nextTotal = sign ? operate(total, sign, value) : value;
+                    if (nextTotal < 0 || nextTotal > stage.limit) continue;
+                    const nextRegroups = regroupCount + Number(Boolean(sign) && usesRegrouping(total, sign, value));
+                    if (nextRegroups > maximumRegroups || nextRegroups + remaining < minimumRegroups) continue;
+                    const question = choose([...numbers, value], nextTotal, nextRegroups);
+                    if (question) return question;
+                }
+                return null;
+            }
+
+            return choose([], 0, 0);
+        }
+
+        function makeRound(stage) {
+            const used = new Set();
+            const patterns = shuffle(Array.from({ length: ROUND_SIZE }, (_, index) =>
+                stage.patterns[index % stage.patterns.length]));
+            return patterns.map(pattern => makeQuestion(stage, pattern, used));
+        }
+
+        function choicesFor(question, limit) {
+            const { answer, numbers, signs } = question;
+            const lastValue = numbers.at(-1);
+            const beforeLast = operate(answer, signs.at(-1) === "+" ? "−" : "+", lastValue);
+            const mistakes = new Set([
+                beforeLast,
+                operate(beforeLast, signs.at(-1) === "+" ? "−" : "+", lastValue),
+                answer - 10, answer + 10, answer - 1, answer + 1, answer - 2, answer + 2,
+                ...(limit > 99 ? [answer - 100, answer + 100] : [])
+            ]);
+            const wrong = shuffle([...mistakes].filter(value => value !== answer && value >= 0 && value <= limit)).slice(0, 3);
             return shuffle([answer, ...wrong]);
+        }
+
+        function nextAvailableStage() {
+            return Math.min(save.completed, STAGES.length - 1);
+        }
+
+        function renderStageMap() {
+            const next = nextAvailableStage();
+            const finished = save.completed === STAGES.length;
+            get("stage-summary").textContent = `已完成 ${save.completed}／${STAGES.length} 關`;
+            get("start").textContent = finished ? "重玩第 1 關 →" : `開始第 ${next + 1} 關 →`;
+            const buttons = STAGES.map((stage, index) => {
+                const button = document.createElement("button");
+                const completed = index < save.completed;
+                const locked = index > save.completed;
+                button.type = "button";
+                button.className = "stage-button";
+                button.classList.toggle("completed", completed);
+                button.classList.toggle("current", !completed && !locked);
+                button.disabled = locked;
+                button.textContent = index + 1;
+                const status = completed ? "，已完成" : locked ? "，待解鎖" : "";
+                button.setAttribute("aria-label", `第 ${index + 1} 關 ${stage.name}，${stage.topic}${status}`);
+                button.title = `${stage.name} · ${stage.topic}${status}`;
+                if (completed) {
+                    const tick = document.createElement("span");
+                    tick.className = "stage-check";
+                    tick.setAttribute("aria-hidden", "true");
+                    tick.textContent = "✓";
+                    button.append(tick);
+                }
+                button.addEventListener("click", () => startRound(index));
+                return button;
+            });
+            get("stages").replaceChildren(...buttons);
         }
 
         function showLights(count) {
@@ -533,24 +717,34 @@
             get("lights").textContent = `已點亮 ${count}／${ROUND_SIZE} 盞`;
         }
 
-        function startRound() {
-            round = { questions: makeRound(), index: 0, lit: 0, solved: false };
+        function startRound(stageIndex) {
+            if (!STAGES[stageIndex] || stageIndex > save.completed) return;
+            if (!musicMuted && music.paused && !music.error) playBackgroundMusic();
+            lastStage = stageIndex;
+            round = { questions: makeRound(STAGES[stageIndex]), index: 0, lit: 0, solved: false };
             show("play");
             renderQuestion();
         }
 
+        function expression(question) {
+            return question.signs.reduce((text, sign, index) =>
+                `${text} ${sign} ${question.numbers[index + 1]}`, String(question.numbers[0]));
+        }
+
         function renderQuestion() {
             const question = round.questions[round.index];
+            const stage = STAGES[lastStage];
             round.solved = false;
             showLights(round.lit);
-            get("question-label").textContent = `第 ${round.index + 1} 題 · 5 以內加減`;
-            get("question").textContent = `${question.left} ${question.sign} ${question.right} = ?`;
+            get("question-label").textContent = `第 ${lastStage + 1} 關 · 第 ${round.index + 1}／${ROUND_SIZE} 題 · ${stage.topic}`;
+            get("question").classList.toggle("two-steps", question.signs.length > 1);
+            get("question").textContent = `${expression(question)} = ?`;
             get("feedback").textContent = "揀一個答案。";
             setHint(false);
             renderHint(question);
             get("hint-toggle").hidden = false;
             get("next").hidden = true;
-            const options = choicesFor(question.answer).map(value => {
+            const options = choicesFor(question, stage.limit).map(value => {
                 const button = document.createElement("button");
                 button.type = "button";
                 button.className = "option";
@@ -562,29 +756,19 @@
             get("question").focus();
         }
 
-        function groupOfCounters(count, variant = "", removed = 0) {
-            const group = document.createElement("span");
-            group.className = "counter-group";
-            if (count === 0) group.textContent = "0";
-            for (let index = 0; index < count; index++) {
-                const counter = document.createElement("span");
-                counter.className = "counter";
-                if (variant) counter.classList.add(variant);
-                if (index >= count - removed) counter.classList.add("removed");
-                group.append(counter);
-            }
-            return group;
-        }
-
         function renderHint(question) {
-            const { left, right, sign } = question;
-            if (sign === "+") {
-                get("counters").replaceChildren(groupOfCounters(left), "+", groupOfCounters(right, "second"));
-                get("hint-text").textContent = `左邊有 ${left} 粒，右邊有 ${right} 粒。合埋一齊有幾多粒？`;
+            const { numbers: [left, right, last], signs: [firstSign, secondSign] } = question;
+            if (secondSign) {
+                const firstAnswer = operate(left, firstSign, right);
+                get("hint-math").textContent = `${firstAnswer} ${secondSign} ${last} = ?`;
+                get("hint-text").textContent = `由左至右。先計 ${left} ${firstSign} ${right} = ${firstAnswer}，再用 ${firstAnswer} ${secondSign === "+" ? "加" : "減"} ${last}。`;
                 return;
             }
-            get("counters").replaceChildren(groupOfCounters(left, "", right));
-            get("hint-text").textContent = `原本有 ${left} 粒，劃走 ${right} 粒。仲剩低幾多粒？`;
+            get("hint-math").textContent = `  ${String(left).padStart(3)}\n${firstSign} ${String(right).padStart(3)}\n─────`;
+            const tip = firstSign === "+"
+                ? "一欄加埋夠 10，就向左一位進 1。"
+                : "一欄唔夠減，就向左借 1。左邊係 0，就再向左借。";
+            get("hint-text").textContent = `將 ${left} 同 ${right} 按數位對齊，由個位開始${firstSign === "+" ? "加" : "減"}。${tip}`;
         }
 
         function setHint(open) {
@@ -608,7 +792,7 @@
             showLights(round.lit);
             button.classList.add("correct");
             for (const option of get("options").children) option.disabled = true;
-            get("question").textContent = `${question.left} ${question.sign} ${question.right} = ${question.answer}`;
+            get("question").textContent = `${expression(question)} = ${question.answer}`;
             get("feedback").textContent = "答啱喇！豆豆點亮咗一盞燈。";
             owl.classList.remove("celebrate");
             void owl.offsetWidth;
@@ -629,12 +813,18 @@
             const firstUnlock = !save.unlocked.includes("gold");
             round = null;
             save.stars += earned;
+            save.completed = Math.max(save.completed, lastStage + 1);
             if (firstUnlock) save.unlocked.push("gold");
             saveProgress();
             get("earned").textContent = earned;
-            get("result-text").textContent = firstUnlock
-                ? "五盞燈都亮咗！你解鎖咗星星帽，可以去換裝。"
-                : "五盞燈都亮咗！豆豆多謝你幫手。";
+            const finalStage = lastStage === STAGES.length - 1;
+            get("result-title").textContent = finalStage ? "100 題挑戰完成！" : `第 ${lastStage + 1} 關完成！`;
+            get("next-stage").hidden = finalStage;
+            if (!finalStage) get("next-stage").textContent = `去第 ${lastStage + 2} 關 →`;
+            const unlockMessage = firstUnlock ? "你解鎖咗星星帽，可以去換裝。" : "";
+            get("result-text").textContent = finalStage
+                ? "十關嘅森林燈全部亮晒！"
+                : `${STAGES[lastStage + 1].name}等緊你。${unlockMessage}`;
             show("result", "result-title");
         }
 
@@ -642,6 +832,7 @@
             round = null;
             owl.classList.remove("celebrate");
             showLights(0);
+            renderStageMap();
             show("home", "home-title");
         }
 
@@ -669,7 +860,7 @@
                 button.disabled = equipped || unlockWithMission || (!owned && !canBuy);
                 if (equipped) button.textContent = "已穿上";
                 else if (owned) button.textContent = "穿上";
-                else if (unlockWithMission) button.textContent = "點亮 5 盞燈解鎖";
+                else if (unlockWithMission) button.textContent = "完成第 1 關解鎖";
                 else if (!canBuy) button.textContent = `${outfit.price} 星星 · 仲差 ${outfit.price - save.stars}`;
                 else button.textContent = `用 ${outfit.price} 星星換領`;
                 button.setAttribute("aria-label", `${outfit.name}，${button.textContent}`);
@@ -694,8 +885,13 @@
         owl.append(get("owl-art").content.cloneNode(true));
         applyOutfit();
         saveProgress();
-        get("start").addEventListener("click", startRound);
-        get("replay").addEventListener("click", startRound);
+        music.volume = 0.25;
+        for (const event of ["play", "pause", "error"]) music.addEventListener(event, updateMusicControl);
+        musicToggle.addEventListener("click", toggleBackgroundMusic);
+        renderStageMap();
+        get("start").addEventListener("click", () => startRound(save.completed === STAGES.length ? 0 : nextAvailableStage()));
+        get("replay").addEventListener("click", () => startRound(lastStage));
+        get("next-stage").addEventListener("click", () => startRound(lastStage + 1));
         get("next").addEventListener("click", advance);
         get("leave").addEventListener("click", goHome);
         get("home-link").addEventListener("click", goHome);
