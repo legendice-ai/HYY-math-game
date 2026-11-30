@@ -54,8 +54,8 @@
             color: #233b43;
             font-size: 19px;
         }
-        .top-actions { display: flex; align-items: center; gap: 8px; }
-        .music-toggle {
+        .top-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        .music-button {
             display: inline-flex;
             align-items: center;
             gap: 5px;
@@ -68,11 +68,12 @@
             white-space: nowrap;
             font-size: .85rem;
         }
-        .music-toggle[aria-pressed="true"] {
+        .music-button[aria-pressed="true"] {
             background: #f9d984;
             border-color: #f9d984;
             color: #233b43;
         }
+        .music-track { opacity: .85; font-size: .76rem; font-variant-numeric: tabular-nums; }
         .music-status { margin: -5px 0 12px; color: #fcf4df; font-size: .88rem; }
         .wallet {
             display: flex;
@@ -368,7 +369,7 @@
             .top { gap: 7px; }
             .brand { font-size: .84rem; gap: 6px; }
             .top-actions { gap: 5px; }
-            .music-toggle { padding-inline: 6px; }
+            .music-button { padding-inline: 6px; }
             .wallet { padding-inline: 8px; }
             .panel { padding: 18px; }
         }
@@ -383,8 +384,11 @@
         <header class="top">
             <div class="brand"><span class="brand-icon" aria-hidden="true">✦</span> 胤彥的魔法算術</div>
             <div class="top-actions">
-                <button class="music-toggle" type="button" id="music-toggle" aria-label="背景音樂" aria-pressed="false">
+                <button class="music-button" type="button" id="music-toggle" aria-label="背景音樂" aria-pressed="false">
                     <span aria-hidden="true">♫</span> 音樂 <strong id="music-state">關</strong>
+                </button>
+                <button class="music-button" type="button" id="music-next">
+                    下一首 <span class="music-track" id="music-track" aria-live="polite"></span>
                 </button>
                 <div class="wallet"><span class="wallet-star" aria-hidden="true">★</span><span class="wallet-label">星星</span><strong id="wallet">0</strong></div>
             </div>
@@ -479,6 +483,13 @@
         const ROUND_SIZE = 10;
         const SAVE_KEY = "forest_math_v1";
         const MUSIC_KEY = "forest_math_music";
+        const MUSIC_TRACKS = [
+            "./happy-kids-333364.mp3",
+            "./EN-1.mp3",
+            "./EN-2.mp3",
+            "./JP-1.mp3",
+            "./JP-2.mp3"
+        ];
         const TWO_DIGITS = [10, 99];
         const THREE_DIGITS = [100, 999];
         const UNDER_100 = [1, 99];
@@ -507,8 +518,10 @@
         const closet = get("closet");
         const music = get("background-music");
         const musicToggle = get("music-toggle");
+        const musicTrack = get("music-track");
         const save = loadProgress();
         let musicMuted = readValue(MUSIC_KEY) === "off";
+        let musicTrackIndex = 0;
         let round = null;
         let lastStage = 0;
 
@@ -564,10 +577,11 @@
 
         function playBackgroundMusic(showError = false) {
             const status = get("music-status");
+            const source = music.getAttribute("src");
             status.hidden = true;
             music.play().catch(error => {
                 updateMusicControl();
-                if (showError && error.name !== "AbortError") {
+                if (showError && error.name !== "AbortError" && music.getAttribute("src") === source) {
                     status.textContent = "背景音樂暫時播唔到。請確認 MP3 同遊戲檔放喺同一個資料夾。";
                     status.hidden = false;
                 }
@@ -584,6 +598,19 @@
             }
             if (music.error) music.load();
             playBackgroundMusic(true);
+        }
+
+        function updateMusicTrackLabel() {
+            musicTrack.textContent = `${musicTrackIndex + 1}/${MUSIC_TRACKS.length}`;
+        }
+
+        function nextBackgroundTrack() {
+            musicTrackIndex = (musicTrackIndex + 1) % MUSIC_TRACKS.length;
+            music.src = MUSIC_TRACKS[musicTrackIndex];
+            music.load();
+            updateMusicTrackLabel();
+            get("music-status").hidden = true;
+            if (!musicMuted) playBackgroundMusic(true);
         }
 
         function colourOwl(element, outfit) {
@@ -888,6 +915,8 @@
         music.volume = 0.25;
         for (const event of ["play", "pause", "error"]) music.addEventListener(event, updateMusicControl);
         musicToggle.addEventListener("click", toggleBackgroundMusic);
+        get("music-next").addEventListener("click", nextBackgroundTrack);
+        updateMusicTrackLabel();
         renderStageMap();
         get("start").addEventListener("click", () => startRound(save.completed === STAGES.length ? 0 : nextAvailableStage()));
         get("replay").addEventListener("click", () => startRound(lastStage));
