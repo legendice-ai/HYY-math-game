@@ -1,315 +1,712 @@
-<!DOCTYPE html>
-<html lang="zh-Hant">
+<!doctype html>
+<html lang="zh-Hant-HK">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <title>胤彥的魔法數學冒險</title>
-
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#132539">
+    <title>胤彥的魔法算術｜森林點燈</title>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Varela+Round&display=swap');
-
         :root {
-            --mickey-red: #E3001B;
-            --mickey-black: #111111;
-            --mickey-yellow: #FFD700;
-            --mickey-white: #FFFFFF;
-            --ear-color: #111111;
-            --bg-gradient: radial-gradient(circle at center, #8a0000 0%, #2b0000 100%);
+            color-scheme: light;
+            --night: #132539;
+            --ink: #203831;
+            --muted: #52665c;
+            --paper: #fff9e9;
+            --border: #e6deca;
+            --green: #2f634f;
+            --gold: #ffd776;
+            --hat: #365d51;
+            --hat-band: #8dc39e;
+            --scarf: #c66a4a;
+            font-family: system-ui, "PingFang HK", "Microsoft JhengHei", sans-serif;
         }
 
+        * { box-sizing: border-box; }
+        [hidden] { display: none !important; }
         body {
-            margin: 0; padding: 0; font-family: 'Fredoka One', sans-serif;
-            background: var(--bg-gradient); height: 100vh; overflow: hidden;
-            display: flex; justify-content: center; align-items: center;
-            color: var(--mickey-white); user-select: none;
+            margin: 0;
+            min-height: 100vh;
+            background: radial-gradient(ellipse at 28% 0%, #284658, var(--night) 62%);
+            color: var(--ink);
         }
-
-        #magic-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
-
-        /* 容器與耳朵 */
-        #game-container {
-            position: relative; z-index: 10; width: 90%; max-width: 500px; height: 85vh;
-            background: rgba(255, 255, 255, 0.95); border-radius: 40px;
-            box-shadow: 0 0 30px rgba(255, 215, 0, 0.5);
-            border: 8px solid var(--mickey-black); display: flex;
-            flex-direction: column; align-items: center; overflow: hidden;
+        button { font: inherit; cursor: pointer; }
+        button:disabled { cursor: default; }
+        button:focus-visible { outline: 3px solid #236b9b; outline-offset: 4px; }
+        button, [tabindex="-1"] { -webkit-tap-highlight-color: transparent; }
+        .page { width: min(1120px, calc(100% - 48px)); margin-inline: auto; padding: 24px 0 34px; }
+        .top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            color: #fcf4df;
+            margin-bottom: 16px;
         }
-
-        .mickey-ears {
-            position: absolute; top: -50px; width: 100%; height: 60px;
-            display: flex; justify-content: center; gap: 180px; z-index: -1;
+        .brand { display: flex; gap: 10px; align-items: center; font-weight: 800; letter-spacing: .045em; }
+        .brand-icon {
+            display: grid;
+            place-items: center;
+            width: 34px;
+            height: 34px;
+            border-radius: 11px;
+            background: #f9d984;
+            color: #233b43;
+            font-size: 19px;
         }
-        .ear {
-            width: 120px; height: 120px; background: var(--ear-color);
-            border-radius: 50%; box-shadow: 0 5px 15px rgba(0,0,0,0.3);
-            transition: background 0.5s ease;
+        .wallet {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            min-height: 35px;
+            padding: 5px 12px;
+            border: 1px solid #5f7279;
+            border-radius: 999px;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
         }
+        .wallet-star { color: var(--gold); }
+        .wallet-label { font-size: .85rem; }
+        .layout { display: grid; grid-template-columns: 1.14fr 1fr; gap: 16px; align-items: stretch; }
 
-        /* 螢幕切換 */
-        .screen { display: none; width: 100%; height: 100%; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px; box-sizing: border-box; color: var(--mickey-black); }
-        .screen.active { display: flex; }
-
-        /* UI 元件 */
-        h1 { font-size: 2.5rem; color: var(--mickey-red); text-shadow: 2px 2px 0px var(--mickey-black); margin: 10px 0; }
-        .jelly-btn {
-            background: var(--mickey-yellow); color: var(--mickey-black); border: 4px solid var(--mickey-black);
-            padding: 12px 30px; font-size: 1.5rem; border-radius: 50px; cursor: pointer;
-            margin: 8px; transition: 0.1s; box-shadow: 0 6px 0 #c49a00; font-family: 'Fredoka One';
+        .forest {
+            position: relative;
+            isolation: isolate;
+            min-height: 555px;
+            overflow: hidden;
+            border-radius: 30px;
+            border: 1px solid #728788;
+            background: linear-gradient(#193248 10%, #385b68 67%, #477276);
         }
-        .jelly-btn:active { transform: translateY(6px); box-shadow: 0 0 0 #c49a00; }
-        .btn-small { padding: 6px 15px; font-size: 1rem; background: #eee; box-shadow: 0 3px 0 #ccc; }
-
-        /* 遊戲中 HUD */
-        .hud { position: absolute; top: 0; width: 100%; background: var(--mickey-red); color: white; padding: 15px; display: flex; justify-content: space-between; border-bottom: 5px solid var(--mickey-black); box-sizing: border-box; }
-        .progress-container { width: 85%; height: 12px; background: #ddd; border-radius: 10px; margin-top: 75px; border: 2px solid #000; overflow: hidden; }
-        .progress-bar { width: 0%; height: 100%; background: var(--mickey-yellow); transition: width 0.3s; }
-
-        .question-box { font-size: 4rem; margin: 15px 0; }
-        .options-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; width: 100%; }
-        .option-card { background: white; border: 4px solid var(--mickey-black); border-radius: 20px; padding: 15px; font-size: 2rem; cursor: pointer; box-shadow: 0 5px 0 #ddd; transition: 0.1s; }
-        
-        /* 動效 */
-        .correct { background: #4CD964 !important; color: white; transform: scale(1.05); }
-        .wrong { background: var(--mickey-red) !important; color: white; animation: shake 0.3s; }
-        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
-
-        #combo-text {
-            position: absolute; top: 90px; right: 20px; color: var(--mickey-red);
-            font-size: 1.8rem; transform: rotate(15deg) scale(0); transition: 0.2s;
-            font-weight: bold; text-shadow: 2px 2px 0 #fff; pointer-events: none;
+        .forest::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            opacity: .8;
+            background:
+                radial-gradient(circle at 9% 17%, #faf0c8 1px, transparent 2px),
+                radial-gradient(circle at 19% 26%, #faf0c8 1px, transparent 2px),
+                radial-gradient(circle at 29% 13%, #faf0c8 1px, transparent 2px),
+                radial-gradient(circle at 38% 35%, #faf0c8 1px, transparent 2px),
+                radial-gradient(circle at 52% 20%, #faf0c8 1px, transparent 2px),
+                radial-gradient(circle at 64% 31%, #faf0c8 1px, transparent 2px),
+                radial-gradient(circle at 90% 24%, #faf0c8 1px, transparent 2px),
+                radial-gradient(circle at 95% 10%, #faf0c8 1px, transparent 2px);
         }
-        #combo-text.show { transform: rotate(15deg) scale(1.1); }
+        .moon {
+            position: absolute;
+            top: 12%;
+            right: 14%;
+            width: clamp(51px, 13%, 83px);
+            aspect-ratio: 1;
+            border-radius: 50%;
+            background: #ffebad;
+            box-shadow: 0 0 0 11px #f9de8c1a, 0 0 46px #ffebad42;
+        }
+        .moon::before, .moon::after {
+            content: "";
+            position: absolute;
+            border-radius: 50%;
+            background: #e3b86840;
+        }
+        .moon::before { width: 24%; height: 24%; top: 24%; left: 24%; }
+        .moon::after { width: 15%; height: 15%; bottom: 26%; right: 20%; }
+        .hill {
+            position: absolute;
+            width: 126%;
+            height: 51%;
+            border-radius: 50% 50% 0 0;
+        }
+        .hill.far { bottom: -7%; left: -46%; background: #326060; transform: rotate(9deg); }
+        .hill.middle { bottom: -12%; right: -39%; background: #264e50; transform: rotate(-10deg); }
+        .hill.near { bottom: -27%; left: -13%; background: #1e4242; }
+        .tree {
+            position: absolute;
+            bottom: var(--base);
+            left: var(--left);
+            width: var(--width);
+            height: var(--height);
+            background: var(--tree);
+            clip-path: polygon(50% 0, 71% 32%, 63% 32%, 84% 55%, 72% 55%, 100% 79%, 57% 79%, 57% 100%, 43% 100%, 43% 79%, 0 79%, 28% 55%, 16% 55%, 37% 32%, 29% 32%);
+        }
+        .trail {
+            position: absolute;
+            bottom: -8%;
+            left: -10%;
+            width: 120%;
+            height: 26%;
+            background: #386257;
+            border-radius: 50% 43% 0 0;
+            transform: rotate(-5deg);
+        }
+        .owl-perch {
+            position: absolute;
+            left: 50%;
+            bottom: 28%;
+            width: clamp(124px, 33%, 190px);
+            aspect-ratio: 1;
+            transform: translateX(-50%);
+        }
+        .owl-perch::after {
+            content: "";
+            position: absolute;
+            inset: 89% 0 2%;
+            z-index: -1;
+            border-radius: 50%;
+            background: #112e35a6;
+        }
+        .owl { position: relative; width: 100%; height: 100%; }
+        .owl.celebrate { animation: owl-hop .65s ease; }
+        @keyframes owl-hop {
+            35% { transform: translateY(-16px) rotate(-5deg); }
+            67% { transform: translateY(-4px) rotate(3deg); }
+        }
+        .owl > span, .eye::after, .hat::before, .hat::after { position: absolute; }
+        .feet {
+            inset: 82% 23% 8%;
+            border-radius: 50% 50% 40% 40%;
+            background: linear-gradient(90deg, #dc9852 37%, transparent 37% 63%, #dc9852 63%);
+        }
+        .owl-body { inset: 23% 9% 12%; background: #ac623d; border-radius: 48% 48% 43% 43%; box-shadow: inset -8px -5px #915038; }
+        .belly { inset: 52% 26% 14%; background: #f4cf9b; border-radius: 50% 50% 45% 45%; }
+        .wing { inset: 50% auto 25% 8%; width: 23%; border-radius: 60% 45% 51% 63%; background: #8c4e39; transform: rotate(19deg); }
+        .wing.right { left: auto; right: 8%; transform: rotate(-19deg); }
+        .eye { top: 32%; left: 19%; width: 32%; height: 29%; border-radius: 49%; background: #fff2cf; }
+        .eye.right { left: auto; right: 19%; }
+        .eye::after { content: ""; top: 32%; left: 35%; width: 35%; height: 39%; border-radius: 50%; background: radial-gradient(circle at 65% 25%, white 13%, transparent 16%), #283943; }
+        .beak { inset: 49% 43% 39%; background: #f0a140; clip-path: polygon(50% 100%, 0 24%, 24% 3%, 76% 3%, 100% 24%); }
+        .scarf-tail { inset: 64% 22% 19% 64%; background: var(--scarf); border-radius: 40% 20% 48% 42%; transform: rotate(-25deg); }
+        .scarf { inset: 62% 19% 27%; background: var(--scarf); border-radius: 30% 30% 48% 48%; box-shadow: inset 0 -3px #0002; transform: rotate(-4deg); }
+        .hat { inset: 13% 19% 72% 17%; border-radius: 49%; background: var(--hat); transform: rotate(-10deg); }
+        .hat::before { content: ""; inset: -65% 19% 37%; background: var(--hat); border-radius: 38% 38% 23% 23%; }
+        .hat::after { content: ""; inset: 1% 18% 62%; background: var(--hat-band); border-radius: 3px; }
+        .lanterns {
+            position: absolute;
+            inset: auto 8% 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: end;
+            gap: 6px;
+        }
+        .lantern {
+            position: relative;
+            width: clamp(21px, 8.5%, 36px);
+            height: clamp(27px, 5.8vw, 41px);
+            border: 3px solid #19363a;
+            border-radius: 45% 45% 35% 35%;
+            background: #6d8581;
+        }
+        .lantern::before, .lantern::after {
+            content: "";
+            position: absolute;
+            left: 20%;
+            right: 20%;
+            height: 6px;
+            border-radius: 3px;
+            background: #19363a;
+        }
+        .lantern::before { top: -5px; }
+        .lantern::after { bottom: -4px; }
+        .lantern:nth-child(2n) { margin-bottom: 8px; }
+        .lantern.lit {
+            border-color: #6e5129;
+            background: radial-gradient(circle at center, #fff9dc 18%, #ffd875 65%, #eca148);
+            box-shadow: 0 0 13px 3px #ffe2a2a6, 0 0 36px 8px #ffd87844;
+        }
+        .lantern.lit::before, .lantern.lit::after { background: #6e5129; }
 
-        /* 商店 */
-        .shop-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; width: 100%; }
-        .shop-item { background: white; border: 3px solid #ddd; border-radius: 15px; padding: 10px; display: flex; flex-direction: column; align-items: center; }
-        .item-preview { width: 35px; height: 35px; border-radius: 50%; border: 2px solid #000; margin-bottom: 5px; }
+        .panel {
+            display: grid;
+            min-width: 0;
+            align-items: center;
+            padding: clamp(22px, 4vw, 42px);
+            border-radius: 30px;
+            background: var(--paper);
+            box-shadow: 0 9px 25px #07192945;
+        }
+        .view { min-width: 0; }
+        .eyebrow { margin: 0 0 7px; color: var(--green); font-weight: 800; letter-spacing: .08em; font-size: .9rem; }
+        h1, h2, p { margin-top: 0; }
+        h1, .result-title { margin-bottom: 12px; font-size: clamp(2.3rem, 5vw, 3.9rem); line-height: 1.15; letter-spacing: -.045em; }
+        .intro { font-size: 1.05rem; line-height: 1.7; color: var(--muted); margin-bottom: 24px; }
+        .action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            min-height: 48px;
+            padding: 9px 17px;
+            border-radius: 13px;
+            border: 1px solid var(--border);
+            background: #fffdf5;
+            color: var(--ink);
+            font-weight: 750;
+            text-align: center;
+        }
+        .action.primary { background: var(--green); border-color: #214939; color: #fffdf2; box-shadow: 0 3px 0 #214939; }
+        .action.primary:active { transform: translateY(2px); box-shadow: 0 1px 0 #214939; }
+        .action:disabled { opacity: .7; }
+        .actions { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; }
+        .text-button {
+            min-height: 44px;
+            padding: 0 3px;
+            border: 0;
+            background: transparent;
+            color: var(--green);
+            text-decoration: underline;
+            text-underline-offset: 4px;
+            font-size: .88rem;
+            font-weight: 700;
+        }
+        .question-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 2px 10px; }
+        .question-top p { margin: 0; color: var(--green); font-weight: 800; }
+        .progress { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 0 0 18px; }
+        .progress span { height: 7px; border-radius: 9px; background: #dedccc; }
+        .progress span.done { background: #43836a; }
+        .question-label { margin-bottom: 5px; color: var(--muted); font-size: .9rem; }
+        .question { margin: 0 0 17px; font-size: clamp(2.25rem, 8vw, 4.4rem); line-height: 1.15; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
+        .options { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+        .option {
+            min-height: 58px;
+            border: 1px solid #c8cdb9;
+            border-radius: 14px;
+            background: #fffdf6;
+            color: var(--ink);
+            font-size: 1.7rem;
+            font-weight: 750;
+            box-shadow: 0 3px 0 #e5e1d2;
+        }
+        @media (hover: hover) {
+            .option:not(:disabled):hover, .action:not(.primary, :disabled):hover { background: #edf5e9; border-color: #659579; }
+            .action.primary:hover { background: #275641; }
+        }
+        .option.correct { background: #d7eed9; color: #184b32; border-color: #619477; box-shadow: 0 3px 0 #bddebf; }
+        .option.incorrect { background: #f8e3d5; border-color: #c48669; color: #793e2c; text-decoration: line-through; }
+        .feedback { margin: 14px 0 4px; min-height: 1.5em; color: var(--muted); line-height: 1.5; font-size: .92rem; }
+        .hint {
+            padding: 12px 14px;
+            margin: 8px 0;
+            border-radius: 14px;
+            border: 1px solid #e3d5a4;
+            background: #fff2c8;
+        }
+        .hint p { margin: 7px 0 0; font-size: .9rem; line-height: 1.5; }
+        .counters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 28px; }
+        .counter { position: relative; width: 23px; height: 23px; border-radius: 50%; background: #e6aa35; border: 2px solid #9a6123; }
+        .counter.second { background: #7ebccf; border-color: #467e94; }
+        .counter.removed { background: #f9e8b2; border-style: dashed; }
+        .counter.removed::after { content: ""; position: absolute; top: 8px; left: -3px; width: 24px; height: 2px; background: #a64732; transform: rotate(-44deg); }
+        .counter-group { display: flex; gap: 4px; align-items: center; font-weight: 700; }
+        .question-actions { display: flex; gap: 10px; align-items: center; }
+        .question-actions .primary { margin-top: 6px; }
+        .earned { margin: 0 0 10px; color: #73501a; font-weight: 800; font-size: 1.28rem; }
+
+        .closet {
+            width: min(465px, calc(100% - 30px));
+            max-height: calc(100% - 30px);
+            margin: auto;
+            padding: clamp(17px, 5vw, 26px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            color: var(--ink);
+            background: var(--paper);
+        }
+        .closet::backdrop { background: #0e2029c9; }
+        .closet-head { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+        .closet-head h2 { margin: 0; font-size: 1.8rem; }
+        .shop-wallet { margin: 8px 0 13px; color: var(--muted); }
+        .items { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+        .item { display: grid; justify-items: center; align-content: start; gap: 6px; padding: 9px; border: 1px solid var(--border); border-radius: 14px; background: #fffdf5; text-align: center; }
+        .item .mini-owl { width: 59px; height: 59px; }
+        .item .action { width: 100%; font-size: .82rem; padding-inline: 5px; }
+        .shop-feedback { min-height: 1.4em; margin: 8px 0 0; color: var(--green); font-size: .9rem; }
+
+        @media (max-width: 760px) {
+            .page { width: min(535px, calc(100% - 26px)); padding: 13px 0 22px; }
+            .top { margin-bottom: 10px; }
+            .layout { grid-template-columns: 1fr; gap: 10px; }
+            .forest { min-height: clamp(217px, 35vh, 285px); border-radius: 22px; }
+            .panel { border-radius: 22px; }
+            .owl-perch { width: clamp(113px, 27%, 140px); bottom: 25%; }
+        }
+        @media (max-width: 360px) {
+            .brand { font-size: .84rem; gap: 6px; }
+            .wallet { padding-inline: 8px; }
+            .panel { padding: 18px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .owl.celebrate { animation: none; }
+            .action.primary:active { transform: none; }
+        }
     </style>
 </head>
 <body>
+    <main class="page">
+        <header class="top">
+            <div class="brand"><span class="brand-icon" aria-hidden="true">✦</span> 胤彥的魔法算術</div>
+            <div class="wallet"><span class="wallet-star" aria-hidden="true">★</span><span class="wallet-label">星星</span><strong id="wallet">0</strong></div>
+        </header>
 
-    <audio id="bgm" loop><source src="happy-kids-333364.mp3" type="audio/mpeg"></audio>
-    <canvas id="magic-canvas"></canvas>
-
-    <div class="mickey-ears">
-        <div class="ear"></div>
-        <div class="ear"></div>
-    </div>
-
-    <div id="game-container">
-        <div id="start-screen" class="screen active">
-            <h1>魔法算術</h1>
-            <div style="color: #d4a017; font-size: 1.2rem;">★ 我的星星: <span class="total-stars-val">0</span></div>
-            <button class="jelly-btn" onclick="game.start()">開始冒險</button>
-            <button class="jelly-btn btn-small" onclick="game.showShop()">魔法商店 🛒</button>
-        </div>
-
-        <div id="game-screen" class="screen">
-            <div id="combo-text">COMBO x0</div>
-            <div class="hud">
-                <span>LV <span id="level-num">1</span></span>
-                <span>題號 <span id="q-num">1</span>/10</span>
-                <span>★ <span id="score">0</span></span>
+        <div class="layout">
+            <div class="forest" aria-hidden="true">
+                <div class="moon"></div>
+                <div class="hill far"></div>
+                <div class="hill middle"></div>
+                <div class="hill near"></div>
+                <span class="tree" style="--base:25%;--left:-8%;--width:31%;--height:60%;--tree:#234b50"></span>
+                <span class="tree" style="--base:24%;--left:14%;--width:18%;--height:40%;--tree:#2d5c59"></span>
+                <span class="tree" style="--base:22%;--left:65%;--width:19%;--height:44%;--tree:#2e5b57"></span>
+                <span class="tree" style="--base:19%;--left:77%;--width:30%;--height:58%;--tree:#204747"></span>
+                <div class="trail"></div>
+                <div class="owl-perch"><div class="owl" id="owl"></div></div>
+                <div class="lanterns" id="lanterns">
+                    <span class="lantern"></span><span class="lantern"></span><span class="lantern"></span>
+                    <span class="lantern"></span><span class="lantern"></span>
+                </div>
             </div>
-            <div class="progress-container"><div id="progress-bar" class="progress-bar"></div></div>
-            <div id="question-text" class="question-box"></div>
-            <div class="options-grid" id="options-container"></div>
+
+            <div class="panel">
+                <section class="view" id="home" aria-labelledby="home-title">
+                    <p class="eyebrow">5 以內加減</p>
+                    <h1 id="home-title" tabindex="-1">森林點燈</h1>
+                    <p class="intro">同貓頭鷹豆豆去探險！<br>答啱一題，就點亮一盞森林燈。</p>
+                    <div class="actions">
+                        <button class="action primary" id="start">去森林點燈 <span aria-hidden="true">→</span></button>
+                        <button class="action" type="button" data-shop>換裝</button>
+                    </div>
+                </section>
+
+                <section class="view" id="play" aria-label="森林算術任務" hidden>
+                    <div class="question-top">
+                        <p id="lights">已點亮 0／5 盞</p>
+                        <button class="text-button" id="leave">回首頁</button>
+                    </div>
+                    <div class="progress" id="progress" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+                    <p class="question-label" id="question-label"></p>
+                    <h2 class="question" id="question" tabindex="-1" aria-describedby="question-label"></h2>
+                    <div class="options" id="options" aria-label="答案選項"></div>
+                    <p class="feedback" id="feedback" role="status" aria-atomic="true"></p>
+                    <div class="hint" id="hint" hidden>
+                        <div class="counters" id="counters" aria-hidden="true"></div>
+                        <p id="hint-text" aria-live="polite"></p>
+                    </div>
+                    <div class="question-actions">
+                        <button class="action" id="hint-toggle" aria-controls="hint" aria-expanded="false">睇提示</button>
+                        <button class="action primary" id="next" hidden>下一題 <span aria-hidden="true">→</span></button>
+                    </div>
+                </section>
+
+                <section class="view" id="result" aria-labelledby="result-title" hidden>
+                    <h2 class="result-title" id="result-title" tabindex="-1">森林亮晒！</h2>
+                    <p class="earned"><span aria-hidden="true">★</span> 今關獲得 <span id="earned">5</span> 顆星星</p>
+                    <p class="intro" id="result-text"></p>
+                    <div class="actions">
+                        <button class="action primary" id="replay">再玩一關 <span aria-hidden="true">→</span></button>
+                        <button class="action" type="button" data-shop>換裝</button>
+                        <button class="text-button" id="home-link">回首頁</button>
+                    </div>
+                </section>
+            </div>
         </div>
+    </main>
 
-        <div id="shop-screen" class="screen">
-            <h1>魔法商店</h1>
-            <div style="margin-bottom: 10px;">錢包: <span class="total-stars-val">0</span> ★</div>
-            <div class="shop-grid" id="shop-items-container"></div>
-            <button class="jelly-btn btn-small" onclick="game.showStart()">回主選單</button>
+    <dialog class="closet" id="closet" aria-labelledby="closet-title">
+        <div class="closet-head">
+            <h2 id="closet-title">豆豆的衣櫃</h2>
+            <form method="dialog"><button class="action" autofocus>關閉</button></form>
         </div>
+        <p class="shop-wallet">有 <strong id="shop-stars">0</strong> 顆星星</p>
+        <div class="items" id="items"></div>
+        <p class="shop-feedback" id="shop-feedback" role="status" aria-atomic="true"></p>
+    </dialog>
 
-        <div id="result-screen" class="screen">
-            <h1 id="result-rank">完成！</h1>
-            <div style="font-size: 4rem; color: gold;">★ <span id="final-score">0</span></div>
-            <p id="result-msg" style="font-size: 1.2rem; padding: 0 20px;"></p>
-            <button class="jelly-btn" onclick="location.reload()">再玩一次</button>
-        </div>
-    </div>
+    <template id="owl-art">
+        <span class="feet"></span><span class="owl-body"></span><span class="belly"></span>
+        <span class="wing"></span><span class="wing right"></span>
+        <span class="eye"></span><span class="eye right"></span><span class="beak"></span>
+        <span class="scarf-tail"></span><span class="scarf"></span><span class="hat"></span>
+    </template>
 
-<script>
-// --- 背景粒子 ---
-const canvas = document.getElementById('magic-canvas');
-const ctx = canvas.getContext('2d');
-let particles = [];
-function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
-window.addEventListener('resize', resize); resize();
-class P { 
-    constructor() { this.reset(); } 
-    reset() { this.x = Math.random()*canvas.width; this.y = canvas.height+10; this.s = Math.random()*2+1; this.v = Math.random()*1+0.5; } 
-    update() { this.y -= this.v; if(this.y<-10)this.reset(); } 
-    draw() { ctx.fillStyle="white"; ctx.globalAlpha=0.2; ctx.beginPath(); ctx.arc(this.x,this.y,this.s,0,Math.PI*2); ctx.fill(); } 
-}
-for(let i=0;i<30;i++)particles.push(new P());
-function anim() { ctx.clearRect(0,0,canvas.width,canvas.height); particles.forEach(p=>{p.update();p.draw();}); requestAnimationFrame(anim); } anim();
+    <script>
+        "use strict";
 
-// --- 商店設定 ---
-const SHOP_ITEMS = [
-    { id: 'default', name: '經典黑', color: '#111111', price: 0 },
-    { id: 'gold', name: '勇者金', color: '#FFD700', price: 50 },
-    { id: 'pink', name: '夢幻粉', color: '#FF69B4', price: 150 },
-    { id: 'blue', name: '閃耀藍', color: '#00BFFF', price: 300 }
-];
+        const get = id => document.getElementById(id);
+        const ROUND_SIZE = 5;
+        const SAVE_KEY = "forest_math_v1";
+        const OUTFITS = [
+            { id: "default", name: "森林探險裝", price: 0, hat: "#365d51", band: "#8dc39e", scarf: "#c66a4a" },
+            { id: "gold", name: "星星帽", price: 0, hat: "#b77a25", band: "#ffe08d", scarf: "#e4a64b" },
+            { id: "pink", name: "莓果圍巾", price: 8, hat: "#803f5c", band: "#ffbdce", scarf: "#dd6485" },
+            { id: "blue", name: "月光探險裝", price: 12, hat: "#425c93", band: "#aedbfb", scarf: "#69a6cf" }
+        ];
+        const lanterns = [...get("lanterns").children];
+        const progressBars = [...get("progress").children];
+        const views = ["home", "play", "result"];
+        const owl = get("owl");
+        const closet = get("closet");
+        const save = loadProgress();
+        let round = null;
 
-class MathGame {
-    constructor() {
-        this.totalStars = parseInt(localStorage.getItem('math_total_stars')) || 0;
-        this.unlockedItems = JSON.parse(localStorage.getItem('math_unlocked')) || ['default'];
-        this.equipped = localStorage.getItem('math_equipped') || 'default';
-        this.init();
-    }
-
-    init() {
-        this.updateStarUI();
-        this.applyEquippedColor();
-        this.bgm = document.getElementById('bgm');
-    }
-
-    updateStarUI() { document.querySelectorAll('.total-stars-val').forEach(el => el.textContent = this.totalStars); }
-    applyEquippedColor() {
-        const item = SHOP_ITEMS.find(i => i.id === this.equipped);
-        document.documentElement.style.setProperty('--ear-color', item ? item.color : '#111111');
-    }
-
-    showStart() { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); document.getElementById('start-screen').classList.add('active'); }
-    showShop() { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); document.getElementById('shop-screen').classList.add('active'); this.renderShop(); }
-
-    renderShop() {
-        const container = document.getElementById('shop-items-container');
-        container.innerHTML = '';
-        SHOP_ITEMS.forEach(item => {
-            const unlocked = this.unlockedItems.includes(item.id);
-            const isEquipped = this.equipped === item.id;
-            const div = document.createElement('div');
-            div.className = 'shop-item';
-            div.innerHTML = `
-                <div class="item-preview" style="background:${item.color}"></div>
-                <div style="font-size:0.8rem">${item.name}</div>
-                <button class="btn-small" onclick="game.handleShop('${item.id}')">
-                    ${isEquipped ? '裝備中' : (unlocked ? '更換' : item.price + '★')}
-                </button>
-            `;
-            container.appendChild(div);
-        });
-    }
-
-    handleShop(id) {
-        const item = SHOP_ITEMS.find(i => i.id === id);
-        if (this.unlockedItems.includes(id)) {
-            this.equipped = id;
-            localStorage.setItem('math_equipped', id);
-        } else if (this.totalStars >= item.price) {
-            this.totalStars -= item.price;
-            this.unlockedItems.push(id);
-            this.equipped = id;
-            localStorage.setItem('math_total_stars', this.totalStars);
-            localStorage.setItem('math_unlocked', JSON.stringify(this.unlockedItems));
-            localStorage.setItem('math_equipped', id);
-        } else {
-            alert("星星還不夠喔！");
+        function readValue(key) {
+            try { return localStorage.getItem(key); }
+            catch { return null; }
         }
-        this.updateStarUI(); this.applyEquippedColor(); this.renderShop();
-    }
 
-    start() {
-        this.bgm.play().catch(()=>{});
-        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-        document.getElementById('game-screen').classList.add('active');
-        this.score = 0; this.combo = 0; this.currentLevel = 1; this.currentQ = 1;
-        this.nextQuestion();
-    }
-
-    generateMath(level) {
-        let max;
-        if (level <= 2) max = 5;
-        else if (level <= 4) max = 10;
-        else if (level <= 6) max = 20;
-        else if (level <= 8) max = 50;
-        else max = 100;
-
-        const isAdd = Math.random() > 0.4;
-        let n1, n2, ans;
-        if (isAdd) {
-            ans = Math.floor(Math.random() * (max - 1)) + 1;
-            n1 = Math.floor(Math.random() * ans);
-            n2 = ans - n1;
-        } else {
-            n1 = Math.floor(Math.random() * (max - 1)) + 1;
-            n2 = Math.floor(Math.random() * n1);
-            ans = n1 - n2;
+        function readJSON(key) {
+            try { return JSON.parse(readValue(key)); }
+            catch { return null; }
         }
-        return { text: `${n1} ${isAdd?'+':'-'} ${n2} = ?`, ans: ans, max: max };
-    }
 
-    nextQuestion() {
-        if (this.currentQ > 10) {
-            if (this.currentLevel < 10) {
-                this.currentLevel++; this.currentQ = 1;
-                alert(`太棒了！進入第 ${this.currentLevel} 關！`);
-                this.nextQuestion();
-            } else {
-                this.endGame();
+        function loadProgress() {
+            const current = readJSON(SAVE_KEY);
+            // Carry over balances and matching wardrobe colours from the earlier edition.
+            const stars = Number(current?.stars ?? readValue("math_total_stars"));
+            const unlocked = current?.unlocked ?? readJSON("math_unlocked");
+            const equipped = current?.equipped ?? readValue("math_equipped");
+            const owned = OUTFITS.filter(outfit => outfit.id === "default" ||
+                (Array.isArray(unlocked) && unlocked.includes(outfit.id))).map(outfit => outfit.id);
+            return {
+                stars: Number.isSafeInteger(stars) && stars >= 0 ? stars : 0,
+                unlocked: owned,
+                equipped: owned.includes(equipped) ? equipped : "default"
+            };
+        }
+
+        function saveProgress() {
+            try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); }
+            catch { /* Progress remains available for the open tab. */ }
+            get("wallet").textContent = save.stars;
+            get("shop-stars").textContent = save.stars;
+        }
+
+        function colourOwl(element, outfit) {
+            element.style.setProperty("--hat", outfit.hat);
+            element.style.setProperty("--hat-band", outfit.band);
+            element.style.setProperty("--scarf", outfit.scarf);
+        }
+
+        function applyOutfit() {
+            colourOwl(owl, OUTFITS.find(outfit => outfit.id === save.equipped));
+        }
+
+        function show(view, focusId) {
+            for (const name of views) get(name).hidden = name !== view;
+            if (focusId) get(focusId).focus();
+        }
+
+        function shuffle(items) {
+            const mixed = [...items];
+            for (let index = mixed.length - 1; index > 0; index--) {
+                const other = Math.floor(Math.random() * (index + 1));
+                [mixed[index], mixed[other]] = [mixed[other], mixed[index]];
             }
-            return;
+            return mixed;
         }
-        this.isProcessing = false;
-        document.getElementById('level-num').textContent = this.currentLevel;
-        document.getElementById('q-num').textContent = this.currentQ;
-        document.getElementById('score').textContent = this.score;
-        document.getElementById('progress-bar').style.width = (this.currentQ * 10) + '%';
 
-        const data = this.generateMath(this.currentLevel);
-        this.ans = data.ans;
-        document.getElementById('question-text').textContent = data.text;
-
-        let opts = new Set([this.ans]);
-        while(opts.size < 4) {
-            let fake = this.ans + (Math.floor(Math.random()*10)-5);
-            if (fake >= 0 && fake !== this.ans) opts.add(fake);
+        function makeRound() {
+            const sums = [];
+            const differences = [];
+            for (let left = 0; left <= 5; left++) {
+                for (let right = 0; right <= 5 - left; right++) {
+                    sums.push({ left, right, sign: "+", answer: left + right });
+                }
+                for (let right = 0; right <= left; right++) {
+                    differences.push({ left, right, sign: "−", answer: left - right });
+                }
+            }
+            const [first, last] = shuffle(sums.filter(q => q.left > 0 && q.right > 0 && q.left >= q.right));
+            const [subtraction] = shuffle(differences.filter(q => q.right > 0 && q.answer > 0));
+            const [addZero] = shuffle(sums.filter(q => q.left > 0 && q.right === 0));
+            const [subtractToZero] = shuffle(differences.filter(q => q.left > 0 && q.answer === 0));
+            return [first, subtraction, addZero, subtractToZero, last];
         }
-        const arr = Array.from(opts).sort(()=>Math.random()-0.5);
-        const container = document.getElementById('options-container');
-        container.innerHTML = '';
-        arr.forEach(n => {
-            const b = document.createElement('div'); b.className='option-card'; b.textContent=n;
-            b.onclick=(e)=>this.check(n, e.target); container.appendChild(b);
-        });
-    }
 
-    check(val, el) {
-        if(this.isProcessing) return; this.isProcessing = true;
-        const comboEl = document.getElementById('combo-text');
-        if (val === this.ans) {
-            el.classList.add('correct'); this.score++; this.combo++;
-            if(this.combo > 1) { comboEl.textContent=`COMBO x${this.combo}`; comboEl.classList.add('show'); }
-        } else {
-            el.classList.add('wrong'); this.combo = 0; comboEl.classList.remove('show');
-            document.querySelectorAll('.option-card').forEach(c => { if(parseInt(c.textContent)===this.ans) c.classList.add('correct'); });
+        function choicesFor(answer) {
+            const wrong = shuffle([0, 1, 2, 3, 4, 5].filter(value => value !== answer))
+                .sort((a, b) => Math.abs(a - answer) - Math.abs(b - answer))
+                .slice(0, 3);
+            return shuffle([answer, ...wrong]);
         }
-        setTimeout(() => { this.currentQ++; this.nextQuestion(); }, 1200);
-    }
 
-    endGame() {
-        this.totalStars += this.score;
-        localStorage.setItem('math_total_stars', this.totalStars);
-        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-        document.getElementById('result-screen').classList.add('active');
-        document.getElementById('final-score').textContent = this.score;
-        
-        const rank = document.getElementById('result-rank');
-        const msg = document.getElementById('result-msg');
-        if (this.score >= 90) { rank.textContent = "🏆 傳說大師"; msg.textContent = "天啊！你是數學之神嗎？胤彥太崇拜你了！"; }
-        else if (this.score >= 70) { rank.textContent = "✨ 魔法領袖"; msg.textContent = "非常有天分！你已經掌握了大部分的魔法。"; }
-        else { rank.textContent = "🌱 冒險學徒"; msg.textContent = "再多練習幾次，你一定會變強的！"; }
-        this.updateStarUI();
-    }
-}
-const game = new MathGame();
-</script>
+        function showLights(count) {
+            lanterns.forEach((lamp, index) => lamp.classList.toggle("lit", index < count));
+            progressBars.forEach((bar, index) => bar.classList.toggle("done", index < count));
+            get("lights").textContent = `已點亮 ${count}／${ROUND_SIZE} 盞`;
+        }
+
+        function startRound() {
+            round = { questions: makeRound(), index: 0, lit: 0, solved: false };
+            show("play");
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const question = round.questions[round.index];
+            round.solved = false;
+            showLights(round.lit);
+            get("question-label").textContent = `第 ${round.index + 1} 題 · 5 以內加減`;
+            get("question").textContent = `${question.left} ${question.sign} ${question.right} = ?`;
+            get("feedback").textContent = "揀一個答案。";
+            setHint(false);
+            renderHint(question);
+            get("hint-toggle").hidden = false;
+            get("next").hidden = true;
+            const options = choicesFor(question.answer).map(value => {
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = "option";
+                button.textContent = value;
+                button.addEventListener("click", () => checkAnswer(question, value, button));
+                return button;
+            });
+            get("options").replaceChildren(...options);
+            get("question").focus();
+        }
+
+        function groupOfCounters(count, variant = "", removed = 0) {
+            const group = document.createElement("span");
+            group.className = "counter-group";
+            if (count === 0) group.textContent = "0";
+            for (let index = 0; index < count; index++) {
+                const counter = document.createElement("span");
+                counter.className = "counter";
+                if (variant) counter.classList.add(variant);
+                if (index >= count - removed) counter.classList.add("removed");
+                group.append(counter);
+            }
+            return group;
+        }
+
+        function renderHint(question) {
+            const { left, right, sign } = question;
+            if (sign === "+") {
+                get("counters").replaceChildren(groupOfCounters(left), "+", groupOfCounters(right, "second"));
+                get("hint-text").textContent = `左邊有 ${left} 粒，右邊有 ${right} 粒。合埋一齊有幾多粒？`;
+                return;
+            }
+            get("counters").replaceChildren(groupOfCounters(left, "", right));
+            get("hint-text").textContent = `原本有 ${left} 粒，劃走 ${right} 粒。仲剩低幾多粒？`;
+        }
+
+        function setHint(open) {
+            get("hint").hidden = !open;
+            get("hint-toggle").textContent = open ? "收起提示" : "睇提示";
+            get("hint-toggle").setAttribute("aria-expanded", String(open));
+        }
+
+        function checkAnswer(question, value, button) {
+            if (!round || round.solved) return;
+            if (value !== question.answer) {
+                button.classList.add("incorrect");
+                button.disabled = true;
+                get("feedback").textContent = "差一點，再試一次。你亦可以睇提示。";
+                get("hint-toggle").focus({ preventScroll: true });
+                return;
+            }
+
+            round.solved = true;
+            round.lit++;
+            showLights(round.lit);
+            button.classList.add("correct");
+            for (const option of get("options").children) option.disabled = true;
+            get("question").textContent = `${question.left} ${question.sign} ${question.right} = ${question.answer}`;
+            get("feedback").textContent = "答啱喇！豆豆點亮咗一盞燈。";
+            owl.classList.remove("celebrate");
+            void owl.offsetWidth;
+            owl.classList.add("celebrate");
+            get("next").textContent = round.lit === ROUND_SIZE ? "領取星星 →" : "下一題 →";
+            get("next").hidden = false;
+            get("next").focus({ preventScroll: true });
+        }
+
+        function advance() {
+            if (!round?.solved) return;
+            if (round.lit < ROUND_SIZE) {
+                round.index++;
+                renderQuestion();
+                return;
+            }
+            const earned = round.lit;
+            const firstUnlock = !save.unlocked.includes("gold");
+            round = null;
+            save.stars += earned;
+            if (firstUnlock) save.unlocked.push("gold");
+            saveProgress();
+            get("earned").textContent = earned;
+            get("result-text").textContent = firstUnlock
+                ? "五盞燈都亮咗！你解鎖咗星星帽，可以去換裝。"
+                : "五盞燈都亮咗！豆豆多謝你幫手。";
+            show("result", "result-title");
+        }
+
+        function goHome() {
+            round = null;
+            owl.classList.remove("celebrate");
+            showLights(0);
+            show("home", "home-title");
+        }
+
+        function renderShop() {
+            const cards = OUTFITS.map(outfit => {
+                const owned = save.unlocked.includes(outfit.id);
+                const equipped = outfit.id === save.equipped;
+                const unlockWithMission = !owned && outfit.id === "gold";
+                const canBuy = save.stars >= outfit.price;
+                const card = document.createElement("div");
+                card.className = "item";
+
+                const preview = document.createElement("div");
+                preview.className = "owl mini-owl";
+                preview.setAttribute("aria-hidden", "true");
+                preview.append(get("owl-art").content.cloneNode(true));
+                colourOwl(preview, outfit);
+
+                const name = document.createElement("strong");
+                name.textContent = outfit.name;
+
+                const button = document.createElement("button");
+                button.type = "button";
+                button.className = "action";
+                button.disabled = equipped || unlockWithMission || (!owned && !canBuy);
+                if (equipped) button.textContent = "已穿上";
+                else if (owned) button.textContent = "穿上";
+                else if (unlockWithMission) button.textContent = "點亮 5 盞燈解鎖";
+                else if (!canBuy) button.textContent = `${outfit.price} 星星 · 仲差 ${outfit.price - save.stars}`;
+                else button.textContent = `用 ${outfit.price} 星星換領`;
+                button.setAttribute("aria-label", `${outfit.name}，${button.textContent}`);
+                button.addEventListener("click", () => {
+                    if (!owned) {
+                        save.stars -= outfit.price;
+                        save.unlocked.push(outfit.id);
+                    }
+                    save.equipped = outfit.id;
+                    saveProgress();
+                    applyOutfit();
+                    renderShop();
+                    get("shop-feedback").textContent = `豆豆換上咗${outfit.name}！`;
+                    closet.querySelector("form button").focus();
+                });
+                card.append(preview, name, button);
+                return card;
+            });
+            get("items").replaceChildren(...cards);
+        }
+
+        owl.append(get("owl-art").content.cloneNode(true));
+        applyOutfit();
+        saveProgress();
+        get("start").addEventListener("click", startRound);
+        get("replay").addEventListener("click", startRound);
+        get("next").addEventListener("click", advance);
+        get("leave").addEventListener("click", goHome);
+        get("home-link").addEventListener("click", goHome);
+        get("hint-toggle").addEventListener("click", () => setHint(get("hint").hidden));
+        for (const button of document.querySelectorAll("[data-shop]")) {
+            button.addEventListener("click", () => {
+                get("shop-feedback").textContent = "";
+                renderShop();
+                closet.showModal();
+            });
+        }
+    </script>
 </body>
 </html>
